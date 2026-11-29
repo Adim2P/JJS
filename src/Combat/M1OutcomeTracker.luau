@@ -125,7 +125,10 @@ function M1OutcomeTracker:WatchCharacter(character)
 
         print(
             "[M1 ANIM]",
+            string.format("time=%.3f", os.clock()),
             "name=" .. animation.Name,
+            "path=" .. animation:GetFullName(),
+            "priority=" .. track.Priority.Name,
             "id=" .. tostring(id),
             "mapped=" .. tostring(deflectName),
             "pending=" .. tostring(#self.Pending)
