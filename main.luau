@@ -28,6 +28,7 @@ local Input = import("src/Core/Input.luau")
 local AutoBlock = import("src/Combat/AutoBlock.luau")
 local DirectionalLock = import("src/Combat/DirectionalLock.luau")
 local M1Detector = import("src/Combat/M1Detector.luau")
+local M1AnimationRegistry = import("src/Combat/M1AnimationRegistry.luau")
 local M1OutcomeTracker = import("src/Combat/M1OutcomeTracker.luau")
 local PlayerTracker = import("src/Tracking/PlayerTracker.luau")
 local Trace = import("src/Core/Trace.luau")
@@ -45,14 +46,31 @@ local trace = Trace.new(Config.Debug)
 local blockInput = Input.new(Config, State, trace)
 local directionalLock = DirectionalLock.new(Config, State, blockInput)
 local defender = AutoBlock.new(Config, State, blockInput, trace, directionalLock)
+local animationRegistry = M1AnimationRegistry.new()
 
 local outcomeTracker = M1OutcomeTracker.new(Config)
 outcomeTracker:Start()
 
-local detector = M1Detector.new(function(player, character, m1)
-    outcomeTracker:OnM1(player, character, m1)
-    defender:OnM1(player, character, m1)
-end, Config.Debug, trace)
+local detector = M1Detector.new(
+    function(player, character, m1)
+        defender:OnM1(player, character, m1)
+    end,
+    Config.Debug,
+    trace,
+    animationRegistry,
+    function(player, character, m1)
+        outcomeTracker:OnM1(player, character, m1)
+    end,
+    function(player, character, moveset, stage, animationId)
+        outcomeTracker:OnAnimation(
+            player,
+            character,
+            moveset,
+            stage,
+            animationId
+        )
+    end
+)
 
 local tracker = PlayerTracker.new(detector, Config.Debug, trace)
 
