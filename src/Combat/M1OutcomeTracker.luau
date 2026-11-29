@@ -10,10 +10,11 @@ local ANIMATION_WINDOW = 0.35
 local M1OutcomeTracker = {}
 M1OutcomeTracker.__index = M1OutcomeTracker
 
-function M1OutcomeTracker.new(config)
+function M1OutcomeTracker.new(config, animationRegistry)
     local self = setmetatable({}, M1OutcomeTracker)
 
     self.Config = config
+    self.AnimationRegistry = animationRegistry
     self.Running = false
     self.Generation = 0
     self.Pending = {}
@@ -55,6 +56,11 @@ function M1OutcomeTracker:Resolve(outcome, detail)
 
     if not event then
         if matches > 1 then
+            for _, pending in ipairs(self.Pending) do
+                if not pending.Done then
+                    pending.LearningAmbiguous = true
+                end
+            end
             print(
                 "[M1 OUTCOME]",
                 "AMBIGUOUS",
@@ -66,6 +72,38 @@ function M1OutcomeTracker:Resolve(outcome, detail)
     end
 
     event.Done = true
+
+    local validOutcome =
+        outcome == "HIT_CANDIDATE"
+        or outcome == "BLOCK_CANDIDATE"
+
+    if validOutcome
+        and self.AnimationRegistry
+        and not event.AnimationAmbiguous
+        and event.LearningAmbiguous == false
+        and event.Moveset
+        and event.AnimationId then
+
+        local samples = self.AnimationRegistry:Record(
+            event.Moveset,
+            event.M1,
+            event.AnimationId
+        )
+
+        print(
+            "[M1 REGISTRY]",
+            "LEARN_SAMPLE",
+            "moveset=" .. event.Moveset,
+            "M1=" .. tostring(event.M1),
+            "id=" .. event.AnimationId,
+            "samples=" .. tostring(samples),
+            "classification" .. self.AnimationRegistry:Classify(
+                event.Moveset,
+                event.M1,
+                event.AnimationId
+            )
+        )
+    end
 
     print(
         "[M1 OUTCOME]",
@@ -171,9 +209,23 @@ function M1OutcomeTracker:OnM1(player, character, m1)
         Moveset = character:GetAttribute("Moveset"),
         AnimationId = nil,
         AnimationAmbiguous = false,
+        LearningAmbiguous = false,
         Started = os.clock(),
         Done = false
     }
+
+    for _, pending in ipairs(self.Pending) do
+        local age = event.Started - pending.Started
+
+        if not pending.Done
+            and age <= WINDOW
+            and pending.Player.Character == pending.Character
+            and pending.Player ~= player then
+
+            pending.LearningAmbiguous = true
+            event.LearningAmbiguous = true
+        end
+    end
 
     table.insert(self.Pending, event)
 

@@ -29,39 +29,6 @@ local AutoBlock = import("src/Combat/AutoBlock.luau")
 local DirectionalLock = import("src/Combat/DirectionalLock.luau")
 local M1Detector = import("src/Combat/M1Detector.luau")
 local M1AnimationRegistry = import("src/Combat/M1AnimationRegistry.luau")
-
--- Test To Delete After
-local testRegistry = M1AnimationRegistry.new()
-
-assert(testRegistry:Classify("Test", 1, "100") == "UNKNOWN")
-
-testRegistry:Record("Test", 1, "100")
-assert(testRegistry:Classify("Test", 1, "100") == "UNCONFIRMED")
-
-testRegistry:Record("Test", 1, "100")
-assert(testRegistry:Classify("Test", 1, "100") == "RECOGNIZED")
-
-testRegistry:Record("Test", 4, "400")
-testRegistry:Record("Test", 4, "400")
-
-testRegistry:Record("Test", 4, "401")
-testRegistry:Record("Test", 4, "401")
-
-assert(testRegistry:Classify("Test", 4, "400") == "RECOGNIZED")
-assert(testRegistry:Classify("Test", 4, "401") == "RECOGNIZED")
-
-assert(testRegistry:Classify("Other", 1, "100") == "UNKNOWN")
-
-testRegistry:Record("ThreeStage", 3, "300")
-testRegistry:Record("ThreeStage", 3, "300")
-
-assert(testRegistry:Classify("ThreeStage", 3, "300") == "RECOGNIZED")
-
-testRegistry:Clear()
-assert(testRegistry:Classify("Test", 1, "100") == "UNKNOWN")
-
-print("[REGISTRY TEST] ALL PASSED")
-
 local M1OutcomeTracker = import("src/Combat/M1OutcomeTracker.luau")
 local PlayerTracker = import("src/Tracking/PlayerTracker.luau")
 local Trace = import("src/Core/Trace.luau")
@@ -81,7 +48,7 @@ local directionalLock = DirectionalLock.new(Config, State, blockInput)
 local defender = AutoBlock.new(Config, State, blockInput, trace, directionalLock)
 local animationRegistry = M1AnimationRegistry.new()
 
-local outcomeTracker = M1OutcomeTracker.new(Config)
+local outcomeTracker = M1OutcomeTracker.new(Config, animationRegistry)
 outcomeTracker:Start()
 
 local detector = M1Detector.new(
