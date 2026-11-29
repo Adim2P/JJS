@@ -5,6 +5,7 @@ local LocalPlayer = Players.LocalPlayer
 
 local WINDOW = 0.80
 local MIN_REACTION_AGE = 0.08
+local ANIMATION_WINDOW = 0.35
 
 local M1OutcomeTracker = {}
 M1OutcomeTracker.__index = M1OutcomeTracker
@@ -26,7 +27,7 @@ end
 function M1OutcomeTracker:GetPending()
     local now = os.clock()
     local candidate = nil
-    local attacker = nil
+    local matches = 0
 
     for _, event in ipairs(self.Pending) do
         local age = now - event.Started
@@ -38,24 +39,29 @@ function M1OutcomeTracker:GetPending()
             continue
         end
 
-        if attacker and attacker ~= event.Player then
-            return nil
-        end
-
-        attacker = event.Player
-
-        if not candidate or event.Started > candidate.Started then
-            candidate = event
-        end
+        candidate = event
+        matches += 1
     end
 
-    return candidate
+    if matches ~= 1 then
+        return nil, matches
+    end
+
+    return candidate, matches
 end
 
 function M1OutcomeTracker:Resolve(outcome, detail)
-    local event = self:GetPending()
+    local event, matches = self:GetPending()
 
     if not event then
+        if matches > 1 then
+            print(
+                "[M1 OUTCOME]",
+                "AMBIGUOUS",
+                "candidates=" .. tostring(matches)
+            )
+        end
+
         return
     end
 
@@ -67,7 +73,10 @@ function M1OutcomeTracker:Resolve(outcome, detail)
         event.Player.Name,
         "M1=" .. tostring(event.M1),
         "delay=" .. string.format("%.3f", os.clock() - event.Started),
-        detail or ""
+        detail or "",
+        "moveset=" .. tostring(event.Moveset),
+        "animation=" .. tostring(event.AnimationId),
+        "ambiguous=" .. tostring(event.AnimationAmbiguous)
     )
 end
 
@@ -156,6 +165,9 @@ function M1OutcomeTracker:OnM1(player, character, m1)
         Player = player,
         Character = character,
         M1 = m1,
+        Moveset = character:GetAttribute("Moveset"),
+        AnimationId = nil,
+        AnimationAmbiguous = false,
         Started = os.clock(),
         Done = false
     }
@@ -186,6 +198,49 @@ function M1OutcomeTracker:OnM1(player, character, m1)
             end
         end
     end)
+end
+
+function M1OutcomeTracker:OnAnimation(
+    player,
+    character,
+    moveset,
+    stage,
+    animationId
+)
+    if not self.Running then
+        return
+    end
+
+    local now = os.clock()
+    local candidate = nil
+    local matches = 0
+
+    for _, event in ipairs(self.Pending) do
+        local age = now - event.Started
+
+        if not event.Done
+            and event.Player == player
+            and event.Character == character
+            and event.Moveset == moveset
+            and event.M1 == stage
+            and age <= ANIMATION_WINDOW then
+            candidate = event
+            matches += 1
+        end
+    end
+
+    if matches ~= 1 then
+        return
+    end
+
+    if candidate.AnimationId
+        and candidate.AnimationId ~= animationId then
+
+        candidate.AnimationAmbiguous = true
+        return
+    end
+
+    candidate.AnimationId = animationId
 end
 
 function M1OutcomeTracker:Start()
