@@ -1,19 +1,25 @@
-local KNOWN_ITADORI_M1  = {
-    ["95295463826732"] = true,
-    ["105077924973072"] = true,
-    ["98783064085844"] = true
-}
 local M1Detector = {}
 M1Detector.__index = M1Detector
 
-function M1Detector.new(onM1, debugEnabled, trace)
+function M1Detector.new(
+    onM1,
+    debugEnabled,
+    trace,
+    animationRegistry,
+    onExecution,
+    onAnimation
+)
     local self = setmetatable({}, M1Detector)
 
     self.OnM1 = onM1
     self.Debug = debugEnabled
     self.Trace = trace
+    self.AnimationRegistry = animationRegistry
+    self.OnExecution = onExecution
+    self.OnAnimation = onAnimation
     self.Connections = {}
     self.AnimationConnections = {}
+    self.ExecutionConnections = {}
 
     return self
 end
@@ -49,6 +55,44 @@ function M1Detector:Watch(player, character)
 
     self.Connections[player] = connection
 
+    task.spawn(function()
+        local info = character:FindFirstChild("Info")
+            or character:WaitForChild("Info", 5)
+
+        if not info
+            or player.Character ~= character
+            or self.Connections[player] ~= connection then
+            return
+        end
+
+        self.ExecutionConnections[player] =
+            info.ChildAdded:Connect(function(child)
+                if child.Name ~= "NoJump" then
+                    return
+                end
+
+                if player.Character ~= character then
+                    return
+                end
+
+                local m1 = character:GetAttribute("CurrentM1")
+
+                if type(m1) == "number" and m1 >= 1 and m1 <= 4 then
+                    if self.OnExecution then
+                        self.OnExecution(player, character, m1)
+                    end
+                end
+
+                if self.Debug then
+                    self.Trace:Log(
+                        "M1_EXECUTION_CANDIDATE",
+                        player.Name,
+                        "M1=" .. tostring(m1)
+                    )
+                end
+            end)
+    end)
+
     if self.Debug then
         task.spawn(function()
             local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -83,9 +127,26 @@ function M1Detector:Watch(player, character)
                     local id = animation.AnimationId:match("(%d+)$")
                     local moveset = character:GetAttribute("Moveset")
 
-                    local knownM1 =
-                        moveset == "Itadori"
-                        and KNOWN_ITADORI_M1[id] == true
+                    local stage = character:GetAttribute("CurrentM1")
+                    local classification = "UNKNOWN"
+
+                    if self.OnAnimation and id and moveset then
+                        self.OnAnimation(
+                            player,
+                            character,
+                            moveset,
+                            stage,
+                            id
+                        )
+                    end
+
+                    if id and moveset and type(stage) == "number" then
+                        classification = self.AnimationRegistry:Classify(
+                            moveset,
+                            stage,
+                            id
+                        )
+                    end
 
                     self.Trace:Log(
                         "ACTION_ANIM",
@@ -103,7 +164,7 @@ function M1Detector:Watch(player, character)
                             or "none"
                         ),
                         "id=" .. tostring(id),
-                        "knownM1=" .. tostring(knownM1),
+                        "classification=" .. classification,
                         "CurrentM1=" .. tostring(character:GetAttribute("CurrentM1")),
                         "LastM1=" .. tostring(character:GetAttribute("LastM1"))
                     )
@@ -122,6 +183,13 @@ function M1Detector:Unwatch(player)
     if connection then
         connection:Disconnect()
         self.Connections[player] = nil
+    end
+
+    local executionConnection = self.ExecutionConnections[player]
+
+    if executionConnection then
+        executionConnection:Disconnect()
+        self.ExecutionConnections[player] = nil
     end
 
     local animationConnection = self.AnimationConnections[player]
