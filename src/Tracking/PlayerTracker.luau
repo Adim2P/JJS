@@ -50,10 +50,6 @@ function PlayerTracker:Watch(player)
     if player.Character then
         self.Detector:Watch(player, player.Character)
     end
-    
-    if self.Debug then
-        print("[TRACKING]", player.Name)
-    end
 end
 
 function PlayerTracker:Unwatch(player)
@@ -67,10 +63,6 @@ function PlayerTracker:Unwatch(player)
     self.Connections[player] = nil
 
     self.Detector:Unwatch(player)
-
-    if self.Debug then
-        print("[UNTRACKED]", player.Name)
-    end
 end
 
 function PlayerTracker:Start()
@@ -84,8 +76,8 @@ function PlayerTracker:Start()
         Players.PlayerAdded:Connect(function(player)
             self:Watch(player)
         end)
-    
-    self.PlayerRemovingConnection = 
+
+    self.PlayerRemovingConnection =
         Players.PlayerRemoving:Connect(function(player)
             self:Unwatch(player)
         end)

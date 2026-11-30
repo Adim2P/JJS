@@ -218,10 +218,6 @@ function M1Detector:Watch(player, character)
                 end)
         end)
     end
-
-    if self.Debug then
-        print("[WATCHING]", player.Name)
-    end
 end
 
 function M1Detector:Unwatch(player)

@@ -323,10 +323,6 @@ function M1OutcomeTracker:Start()
         end
     end
 
-    for id, name in pairs(self.DeflectIds) do
-        print("[M1 DEFLECT REGISTRY]", name, id)
-    end
-
     self.Running = true
     self.Generation += 1
 

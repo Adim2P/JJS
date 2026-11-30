@@ -5,7 +5,6 @@ local Config = {
     AbilityOverrideDuration = 0.65,
 
     TrackingRange = 25,
-    ScanInterval = 0.2,
     TintedVisionRange = 75,
     TintedVisionScanInterval = 0.35,
 
@@ -13,9 +12,7 @@ local Config = {
         AutoBlock = false,
         FastInteract = false,
         ShowHiddenKills = false,
-        TintedVision = false,
-        ProximityTracking = false,
-        DashDetection = false
+        TintedVision = false
     },
 
     Debug = true,

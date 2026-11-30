@@ -1,7 +1,5 @@
 local UserInputService = game:GetService("UserInputService")
 
-local ROOT = "Roblox_Bullshit/"
-
 local function import(path)
     local remoteRoot = getgenv().ShenanigansRemoteRoot
     local chunk, err
@@ -12,7 +10,7 @@ local function import(path)
 
         chunk, err = loadstring(source, path)
     else
-        chunk, err = loadfile(ROOT .. path)
+        error("Remote root is not configured.")
     end
 
     assert(chunk, err or ("Failed to load: " .. path))
