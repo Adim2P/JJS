@@ -77,15 +77,6 @@ function M1Detector:Watch(player, character)
 
             lastCurrentM1At = os.clock()
 
-            if self.Debug then
-                self.Trace:Log(
-                    "M1_CHANGED",
-                    player.Name,
-                    "M1=" .. tostring(m1),
-                    "LastM1=" .. tostring(character:GetAttribute("LastM1"))
-                )
-            end
-
             if type(m1) == "number" then
                 self.OnM1(player, character, m1)
             end

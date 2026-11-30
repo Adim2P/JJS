@@ -15,8 +15,51 @@ local Config = {
         TintedVision = false
     },
 
+    -- Legacy observation controls
     Debug = true,
-    M1OutcomeDebug = true
+    M1OutcomeDebug = true,
+
+    -- Diagnostic output control
+    DebugLogging = true,
+
+    DebugEvents = {
+        -- M1 Observation
+        M1_EXECUTION_CANDIDATE = true,
+        ACTION_ANIM = false,
+
+        -- Outcome Tracking
+        HIT_CANDIDATE = true,
+        BLOCK_CANDIDATE = true,
+        AMBIGUOUS = true,
+        UNCONFIRMED = false,
+
+        -- Animation registry
+        LEARN_SAMPLE = true,
+
+        -- Player observation
+        OTHER_HEALTH_LOSS = true,
+        SELF_BLOCKTRY = false,
+        SELF_STUN = false,
+        SELF_RAGDOLL = false,
+
+        -- Existing combat diagnostics
+        BLOCK_SKIP = false,
+        M1_ELIGIBLE = false,
+        BLOCK_REQUEST_OK = false,
+        BLOCK_REQUEST_DENIED = false,
+
+        -- Input diagnostics
+        MANUAL_M1_DOWN = false,
+        MANUAL_M1_UP = false,
+        MANUAL_ABILITY_OVERRIDE = false,
+        INPUT_SKIP = false,
+        F_DOWN_CALL = false,
+        F_DOWN_RETURN = false,
+        F_DOWN_ERROR = true,
+        F_HOLD_EXTENDED = false,
+        F_UP_CALL = false,
+        F_UP_RETURN = false
+    }
 }
 
 return Config

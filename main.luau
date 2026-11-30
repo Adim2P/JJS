@@ -40,13 +40,22 @@ local State = AppState.new()
 local fastInteract = FastInteract.new()
 local showHiddenKills = ShowHiddenKills.new()
 local tintedVision = TintedVision.new(Config)
-local trace = Trace.new(Config.Debug)
+
+local trace = Trace.new(
+    Config.DebugLogging,
+    Config.DebugEvents
+)
+
 local blockInput = Input.new(Config, State, trace)
 local directionalLock = DirectionalLock.new(Config, State, blockInput)
 local defender = AutoBlock.new(Config, State, blockInput, trace, directionalLock)
 local animationRegistry = M1AnimationRegistry.new()
 
-local outcomeTracker = M1OutcomeTracker.new(Config, animationRegistry)
+local outcomeTracker = M1OutcomeTracker.new(
+    Config,
+    animationRegistry,
+    trace
+)
 outcomeTracker:Start()
 
 local detector = M1Detector.new(

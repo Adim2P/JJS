@@ -10,11 +10,12 @@ local ANIMATION_WINDOW = 0.35
 local M1OutcomeTracker = {}
 M1OutcomeTracker.__index = M1OutcomeTracker
 
-function M1OutcomeTracker.new(config, animationRegistry)
+function M1OutcomeTracker.new(config, animationRegistry, trace)
     local self = setmetatable({}, M1OutcomeTracker)
 
     self.Config = config
     self.AnimationRegistry = animationRegistry
+    self.Trace = trace
     self.Running = false
     self.Generation = 0
     self.Pending = {}
@@ -23,6 +24,12 @@ function M1OutcomeTracker.new(config, animationRegistry)
     self.CharacterConnections = {}
 
     return self
+end
+
+function M1OutcomeTracker:Log(event, ...)
+    if self.Trace then
+        self.Trace:Log(event, ...)
+    end
 end
 
 function M1OutcomeTracker:GetPending()
@@ -61,8 +68,7 @@ function M1OutcomeTracker:Resolve(outcome, detail)
                     pending.LearningAmbiguous = true
                 end
             end
-            print(
-                "[M1 OUTCOME]",
+            self:Log(
                 "AMBIGUOUS",
                 "candidates=" .. tostring(matches)
             )
@@ -90,8 +96,7 @@ function M1OutcomeTracker:Resolve(outcome, detail)
             event.AnimationId
         )
 
-        print(
-            "[M1 REGISTRY]",
+        self:Log(
             "LEARN_SAMPLE",
             "moveset=" .. event.Moveset,
             "M1=" .. tostring(event.M1),
@@ -105,8 +110,7 @@ function M1OutcomeTracker:Resolve(outcome, detail)
         )
     end
 
-    print(
-        "[M1 OUTCOME]",
+    self:Log(
         outcome,
         event.Player.Name,
         "M1=" .. tostring(event.M1),
@@ -160,17 +164,6 @@ function M1OutcomeTracker:WatchCharacter(character)
 
         local id = animation.AnimationId:match("(%d+)$")
         local deflectName = id and self.DeflectIds[id]
-
-        print(
-            "[M1 ANIM]",
-            string.format("time=%.3f", os.clock()),
-            "name=" .. animation.Name,
-            "path=" .. animation:GetFullName(),
-            "priority=" .. track.Priority.Name,
-            "id=" .. tostring(id),
-            "mapped=" .. tostring(deflectName),
-            "pending=" .. tostring(#self.Pending)
-        )
 
         if deflectName then
             self:Resolve("BLOCK_CANDIDATE", deflectName)
@@ -236,8 +229,7 @@ function M1OutcomeTracker:OnM1(player, character, m1)
             and self.Generation == generation
             and not event.Done then
 
-            print(
-                "[M1 OUTCOME]",
+            self:Log(
                 "UNCONFIRMED",
                 player.Name,
                 "M1=" .. tostring(m1)
