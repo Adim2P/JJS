@@ -1,3 +1,6 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
 local M1Detector = {}
 M1Detector.__index = M1Detector
 
@@ -7,7 +10,8 @@ function M1Detector.new(
     trace,
     animationRegistry,
     onExecution,
-    onAnimation
+    onAnimation,
+    config
 )
     local self = setmetatable({}, M1Detector)
 
@@ -17,11 +21,45 @@ function M1Detector.new(
     self.AnimationRegistry = animationRegistry
     self.OnExecution = onExecution
     self.OnAnimation = onAnimation
+    self.Config = config
     self.Connections = {}
     self.AnimationConnections = {}
     self.ExecutionConnections = {}
 
     return self
+end
+
+function M1Detector:GetObservationDistance(character)
+    local localCharacter = LocalPlayer.Character
+
+    if not localCharacter then
+        return nil
+    end
+
+    local root = localCharacter:FindFirstChild("HumanoidRootPart")
+    local targetRoot = character:FindFirstChild("HumanoidRootPart")
+
+    if not root or not targetRoot then
+        return nil
+    end
+
+    return (root.Position - targetRoot.Position).Magnitude
+end
+
+function M1Detector:GetObservationZone(distance)
+    if distance == nil then
+        return "UNKNWON"
+    end
+
+    if distance <= self.Config.Range then
+        return "NEAR"
+    end
+
+    if distance <= self.Config.TrackingRange then
+        return "EXTENDED"
+    end
+
+    return "OUTSIDE"
 end
 
 function M1Detector:Watch(player, character)
@@ -84,10 +122,19 @@ function M1Detector:Watch(player, character)
                 end
 
                 if self.Debug then
+                    local distance = self:GetObservationDistance(character)
+                    local zone = self:GetObservationZone(distance)
+
                     self.Trace:Log(
                         "M1_EXECUTION_CANDIDATE",
                         player.Name,
-                        "M1=" .. tostring(m1)
+                        "M1=" .. tostring(m1),
+                        "distance=" .. (
+                            distance
+                            and string.format("%.2f", distance)
+                            or "UNKNOWN"
+                        ),
+                        "zone=" .. zone
                     )
                 end
             end)

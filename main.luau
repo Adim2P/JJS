@@ -30,75 +30,6 @@ local DirectionalLock = import("src/Combat/DirectionalLock.luau")
 local M1Detector = import("src/Combat/M1Detector.luau")
 local M1AnimationRegistry = import("src/Combat/M1AnimationRegistry.luau")
 local M1OutcomeTracker = import("src/Combat/M1OutcomeTracker.luau")
-
--- Test Block To Remove
-local testRegistry = M1AnimationRegistry.new()
-local testTracker = M1OutcomeTracker.new(Config, testRegistry)
-
-local function createEvent(name, animationId)
-    local character = {}
-
-    local player = {
-        Name = name,
-        Character = character
-    }
-
-    return {
-        Player = player,
-        Character = character,
-        M1 = 1,
-        Moveset = "Test",
-        AnimationId = animationId,
-        AnimationAmbiguous = false,
-        LearningAmbiguous = false,
-        Started = os.clock() - 0.2,
-        Done = false
-    }
-end
-
--- Test 1: Overlapping attackers
-local eventA = createEvent("AttackerA", "100")
-local eventB = createEvent("AttackerB", "200")
-
-testTracker.Pending = {eventA, eventB}
-
-testTracker:Resolve("HIT_CANDIDATE")
-
-assert(eventA.LearningAmbiguous == true)
-assert(eventB.LearningAmbiguous == true)
-
-assert(testRegistry:Classify("Test", 1, "100") == "UNKNOWN")
-assert(testRegistry:Classify("Test", 1, "200") == "UNKNOWN")
-
--- Test 2: Previously ambiguous observation
-eventB.Done = true
-
-testTracker:Resolve("HIT_CANDIDATE")
-
-assert(testRegistry:Classify("Test", 1, "100") == "UNKNOWN")
-
--- Test 3: First unambiguous sample
-testTracker.Pending = {
-    createEvent("AttackerA", "100")
-}
-
-testTracker:Resolve("HIT_CANDIDATE")
-
-assert(testRegistry:Classify("Test", 1, "100") == "UNCONFIRMED")
-
--- Test 4: Second unambiguous sample
-testTracker.Pending = {
-    createEvent("AttackerA", "100")
-}
-
-testTracker:Resolve("HIT_CANDIDATE")
-
-assert(testRegistry:Classify("Test", 1, "100") == "RECOGNIZED")
-
-print("[LEARNING POLICY TEST] ALL PASSED")
-
--- End of Test Block
-
 local PlayerTracker = import("src/Tracking/PlayerTracker.luau")
 local Trace = import("src/Core/Trace.luau")
 local FastInteract = import("src/Features/FastInteract.luau")
@@ -138,7 +69,8 @@ local detector = M1Detector.new(
             stage,
             animationId
         )
-    end
+    end,
+    Config
 )
 
 local tracker = PlayerTracker.new(detector, Config.Debug, trace)
