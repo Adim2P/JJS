@@ -107,7 +107,7 @@ function PlayerTracker:Watch(player)
     self.Connections[player] =
         player.CharacterAdded:Connect(function(character)
             self.Detector:Watch(player, character)
-            self.WatchRemoteHealth(player, character)
+            self:WatchRemoteHealth(player, character)
         end)
 
     if player.Character then

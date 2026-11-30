@@ -97,7 +97,7 @@ function M1OutcomeTracker:Resolve(outcome, detail)
             "M1=" .. tostring(event.M1),
             "id=" .. event.AnimationId,
             "samples=" .. tostring(samples),
-            "classification" .. self.AnimationRegistry:Classify(
+            "classification=" .. self.AnimationRegistry:Classify(
                 event.Moveset,
                 event.M1,
                 event.AnimationId

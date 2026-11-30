@@ -48,7 +48,7 @@ end
 
 function M1Detector:GetObservationZone(distance)
     if distance == nil then
-        return "UNKNWON"
+        return "UNKNOWN"
     end
 
     if distance <= self.Config.Range then
