@@ -158,10 +158,6 @@ function Input:Release()
     self.ReleaseAt = 0
     self.RearmAt = os.clock() + self.Config.BlockRearmDelay
 
-    if self.Config.Debug then
-        print("[AUTOBLOCK] Block released.")
-    end
-
     return true
 end
 

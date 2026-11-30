@@ -165,8 +165,6 @@ function PlayerTracker:Start()
     for _, player in Players:GetPlayers() do
         self:Watch(player)
     end
-
-    print("[AUTOBLOCK] Player tracking started.")
 end
 
 function PlayerTracker:Stop()

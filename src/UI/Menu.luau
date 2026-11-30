@@ -245,7 +245,6 @@ function Menu.new(
     local shutdownButton = createButton(frame, "Shutdown", 165)
 
     shutdownButton.Activated:Connect(function()
-        print("[Shenanigans] Shutdown button clicked")
         onShutdown()
     end)
 

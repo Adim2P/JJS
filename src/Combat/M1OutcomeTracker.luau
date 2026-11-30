@@ -331,8 +331,6 @@ function M1OutcomeTracker:Start()
             self:WatchCharacter(LocalPlayer.Character)
         end)
     end
-
-    print("[M1 OUTCOME] Passive tracking started")
 end
 
 function M1OutcomeTracker:Stop()
