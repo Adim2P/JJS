@@ -11,6 +11,7 @@ function PlayerTracker.new(detector, debugEnabled, trace)
     self.Debug = debugEnabled
     self.Trace = trace
     self.Connections = {}
+    self.HealthConnections = {}
     self.Started = false
 
     return self
@@ -37,6 +38,67 @@ function PlayerTracker:WatchSelf(character)
     end)
 end
 
+function PlayerTracker:WatchRemoteHealth(player, character)
+    local previousConnection = self.HealthConnections[player]
+
+    if previousConnection then
+        previousConnection:Disconnect()
+        self.HealthConnections[player] = nil
+    end
+
+    if not self.Debug then
+        return
+    end
+
+    local playerConnection = self.Connections[player]
+
+    task.spawn(function()
+        local humanoid = character:FindFirstChildOfClass("Humanoid")
+            or character:WaitForChild("Humanoid", 5)
+
+        if not humanoid
+            or not humanoid:IsA("Humanoid")
+            or player.Character ~= character
+            or self.Connections[player] ~= playerConnection then
+            return
+        end
+
+        local previousHealth = humanoid.Health
+
+        self.HealthConnections[player] =
+            humanoid.HealthChanged:Connect(function(health)
+                if player.Character ~= character then
+                    return
+                end
+
+                local healthLoss = previousHealth - health
+                previousHealth = health
+
+                if healthLoss <= 0 then
+                    return
+                end
+
+                local distance =
+                    self.Detector:GetObservationDistance(character)
+
+                local zone =
+                    self.Detector:GetObservationZone(distance)
+
+                if zone ~= "NEAR" and zone ~= "EXTENDED" then
+                    return
+                end
+
+                self.Trace:Log(
+                    "OTHER_HEALTH_LOSS",
+                    player.Name,
+                    "loss=" .. string.format("%.2f", healthLoss),
+                    "distance=" .. string.format("%.2f", distance),
+                    "zone=" .. zone
+                )
+            end)
+    end)
+end
+
 function PlayerTracker:Watch(player)
     if player == LocalPlayer or self.Connections[player] then
         return
@@ -45,10 +107,12 @@ function PlayerTracker:Watch(player)
     self.Connections[player] =
         player.CharacterAdded:Connect(function(character)
             self.Detector:Watch(player, character)
+            self.WatchRemoteHealth(player, character)
         end)
 
     if player.Character then
         self.Detector:Watch(player, player.Character)
+        self:WatchRemoteHealth(player, player.Character)
     end
 end
 
@@ -63,6 +127,13 @@ function PlayerTracker:Unwatch(player)
     self.Connections[player] = nil
 
     self.Detector:Unwatch(player)
+
+    local healthConnection = self.HealthConnections[player]
+
+    if healthConnection then
+        healthConnection:Disconnect()
+        self.HealthConnections[player] = nil
+    end
 end
 
 function PlayerTracker:Start()
