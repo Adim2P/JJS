@@ -56,6 +56,7 @@ local function createEvent(name, animationId)
     }
 end
 
+-- Test 1: Overlapping attackers
 local eventA = createEvent("AttackerA", "100")
 local eventB = createEvent("AttackerB", "200")
 
@@ -69,12 +70,23 @@ assert(eventB.LearningAmbiguous == true)
 assert(testRegistry:Classify("Test", 1, "100") == "UNKNOWN")
 assert(testRegistry:Classify("Test", 1, "200") == "UNKNOWN")
 
+-- Test 2: Previously ambiguous observation
 eventB.Done = true
 
 testTracker:Resolve("HIT_CANDIDATE")
 
 assert(testRegistry:Classify("Test", 1, "100") == "UNKNOWN")
 
+-- Test 3: First unambiguous sample
+testTracker.Pending = {
+    createEvent("AttackerA", "100")
+}
+
+testTracker:Resolve("HIT_CANDIDATE")
+
+assert(testRegistry:Classify("Test", 1, "100") == "UNCONFIRMED")
+
+-- Test 4: Second unambiguous sample
 testTracker.Pending = {
     createEvent("AttackerA", "100")
 }
@@ -83,7 +95,9 @@ testTracker:Resolve("HIT_CANDIDATE")
 
 assert(testRegistry:Classify("Test", 1, "100") == "RECOGNIZED")
 
-print("[LEARNING POLUCY TEST] ALL PASSED")
+print("[LEARNING POLICY TEST] ALL PASSED")
+
+-- End of Test Block
 
 local PlayerTracker = import("src/Tracking/PlayerTracker.luau")
 local Trace = import("src/Core/Trace.luau")
