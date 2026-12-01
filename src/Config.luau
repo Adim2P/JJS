@@ -25,7 +25,7 @@ local Config = {
     DebugEvents = {
         -- M1 Observation
         M1_EXECUTION_CANDIDATE = true,
-        ACTION_ANIM = false,
+        ACTION_ANIM = true,
 
         -- Outcome Tracking
         HIT_CANDIDATE = true,
@@ -34,7 +34,7 @@ local Config = {
         UNCONFIRMED = false,
 
         -- Animation registry
-        LEARN_SAMPLE = true,
+        LEARN_SAMPLE = false,
 
         -- Player observation
         OTHER_HEALTH_LOSS = true,
