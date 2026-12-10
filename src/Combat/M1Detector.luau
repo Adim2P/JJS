@@ -62,6 +62,16 @@ function M1Detector:GetObservationZone(distance)
     return "OUTSIDE"
 end
 
+function M1Detector:IsWithinObservationRange(character)
+    local distance = self:GetObservationDistance(character)
+
+    if distance == nil then
+        return false
+    end
+
+    return distance <= self.Config.TrackingRange
+end
+
 function M1Detector:Watch(player, character)
     self:Unwatch(player)
 
@@ -97,6 +107,10 @@ function M1Detector:Watch(player, character)
         self.ExecutionConnections[player] =
             info.ChildAdded:Connect(function(child)
                 if child.Name ~= "NoJump" then
+                    return
+                end
+
+                if not self:IsWithinObservationRange(character) then
                     return
                 end
 
@@ -151,6 +165,10 @@ function M1Detector:Watch(player, character)
                 animator.AnimationPlayed:Connect(function(track)
                     local animation = track.Animation
                     local priority = track.Priority
+
+                    if not self:IsWithinObservationRange(character) then
+                        return
+                    end
 
                     if not animation
                         or (
