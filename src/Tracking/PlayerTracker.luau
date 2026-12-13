@@ -4,11 +4,11 @@ local LocalPlayer = Players.LocalPlayer
 local PlayerTracker = {}
 PlayerTracker.__index = PlayerTracker
 
-function PlayerTracker.new(detector, debugEnabled, trace)
+function PlayerTracker.new(detector, observeRemoteHealth, trace)
     local self = setmetatable({}, PlayerTracker)
 
     self.Detector = detector
-    self.Debug = debugEnabled
+    self.ObserveRemoteHealth = observeRemoteHealth
     self.Trace = trace
     self.Connections = {}
     self.HealthConnections = {}
@@ -29,12 +29,10 @@ function PlayerTracker:WatchSelf(character)
             return
         end
 
-        if self.Debug then
-            self.Trace:Log(
-                "SELF_" .. string.upper(attribute),
-                "value=" .. tostring(character:GetAttribute(attribute))
-            )
-        end
+        self.Trace:Log(
+            "SELF_" .. string.upper(attribute),
+            "value=" .. tostring(character:GetAttribute(attribute))
+        )
     end)
 end
 
@@ -46,7 +44,7 @@ function PlayerTracker:WatchRemoteHealth(player, character)
         self.HealthConnections[player] = nil
     end
 
-    if not self.Debug then
+    if not self.ObserveRemoteHealth then
         return
     end
 

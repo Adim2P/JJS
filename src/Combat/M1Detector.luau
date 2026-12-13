@@ -6,7 +6,6 @@ M1Detector.__index = M1Detector
 
 function M1Detector.new(
     onM1,
-    debugEnabled,
     trace,
     animationRegistry,
     onExecution,
@@ -16,7 +15,6 @@ function M1Detector.new(
     local self = setmetatable({}, M1Detector)
 
     self.OnM1 = onM1
-    self.Debug = debugEnabled
     self.Trace = trace
     self.AnimationRegistry = animationRegistry
     self.OnExecution = onExecution
@@ -126,7 +124,7 @@ function M1Detector:Watch(player, character)
                     end
                 end
 
-                if self.Debug then
+                if self.Trace:IsEnabled("M1_EXECUTION_CANDIDATE") then
                     local distance = self:GetObservationDistance(character)
                     local zone = self:GetObservationZone(distance)
 
@@ -145,7 +143,7 @@ function M1Detector:Watch(player, character)
             end)
     end)
 
-    if self.Debug then
+    if self.Config.Observations.AttackerAnimations then
         task.spawn(function()
             local humanoid = character:FindFirstChildOfClass("Humanoid")
                 or character:WaitForChild("Humanoid", 5)

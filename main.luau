@@ -62,7 +62,6 @@ local detector = M1Detector.new(
     function(player, character, m1)
         defender:OnM1(player, character, m1)
     end,
-    Config.Debug,
     trace,
     animationRegistry,
     function(player, character, m1)
@@ -80,7 +79,11 @@ local detector = M1Detector.new(
     Config
 )
 
-local tracker = PlayerTracker.new(detector, Config.Debug, trace)
+local tracker = PlayerTracker.new(
+    detector,
+    Config.Observations.RemoteHealth,
+    trace
+)
 
 local menu
 local keyConnection

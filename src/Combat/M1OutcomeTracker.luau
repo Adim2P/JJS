@@ -291,7 +291,7 @@ function M1OutcomeTracker:OnAnimation(
 end
 
 function M1OutcomeTracker:Start()
-    if self.Running or not self.Config.M1OutcomeDebug then
+    if self.Running or not self.Config.Observations.LocalOutcomes then
         return
     end
 

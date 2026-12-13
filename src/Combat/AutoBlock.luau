@@ -18,7 +18,7 @@ end
 
 function AutoBlock:OnM1(player, targetCharacter, m1)
     local function skip(reason, distance)
-        if self.Config.Debug then
+        if self.Trace:IsEnabled("BLOCK_SKIP") then
             self.Trace:Log(
                 "BLOCK_SKIP",
                 player.Name,
@@ -77,7 +77,7 @@ function AutoBlock:OnM1(player, targetCharacter, m1)
         return
     end
 
-    if self.Config.Debug then
+    if self.Trace:IsEnabled("M1_ELIGIBLE") then
         local facing = root.CFrame.LookVector:Dot(offset.Unit)
 
         self.Trace:Log(
@@ -97,13 +97,11 @@ function AutoBlock:OnM1(player, targetCharacter, m1)
         self.DirectionalLock:Start(player, targetCharacter)
     end
 
-    if self.Config.Debug then
-        self.Trace:Log(
-            requested and "BLOCK_REQUEST_OK" or "BLOCK_REQUEST_DENIED",
-            player.Name,
-            "M1=" .. tostring(m1)
-        )
-    end
+    self.Trace:Log(
+        requested and "BLOCK_REQUEST_OK" or "BLOCK_REQUEST_DENIED",
+        player.Name,
+        "M1=" .. tostring(m1)
+    )
 end
 
 return AutoBlock

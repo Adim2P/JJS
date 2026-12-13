@@ -15,9 +15,11 @@ local Config = {
         TintedVision = false
     },
 
-    -- Legacy observation controls
-    Debug = true,
-    M1OutcomeDebug = true,
+    Observations = {
+        AttackerAnimations = true,
+        RemoteHealth = true,
+        LocalOutcomes = true,
+    },
 
     -- Diagnostic output control
     DebugLogging = true,
