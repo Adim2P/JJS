@@ -4,10 +4,16 @@ local LocalPlayer = Players.LocalPlayer
 local PlayerTracker = {}
 PlayerTracker.__index = PlayerTracker
 
-function PlayerTracker.new(detector, observeRemoteHealth, trace)
+function PlayerTracker.new(
+    detector,
+    observeRemoteHealth,
+    trace,
+    onRemoteHealth
+)
     local self = setmetatable({}, PlayerTracker)
 
     self.Detector = detector
+    self.OnRemoteHealth = onRemoteHealth
     self.ObserveRemoteHealth = observeRemoteHealth
     self.Trace = trace
     self.Connections = {}
@@ -93,6 +99,10 @@ function PlayerTracker:WatchRemoteHealth(player, character)
                     "distance=" .. string.format("%.2f", distance),
                     "zone=" .. zone
                 )
+
+                if self.OnRemoteHealth then
+                    self.OnRemoteHealth(player, os.clock())
+                end
             end)
     end)
 end

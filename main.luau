@@ -29,6 +29,7 @@ local M1Detector = import("src/Combat/M1Detector.luau")
 local M1AnimationRegistry = import("src/Combat/M1AnimationRegistry.luau")
 local M1OutcomeTracker = import("src/Combat/M1OutcomeTracker.luau")
 local PlayerTracker = import("src/Tracking/PlayerTracker.luau")
+local RemoteHealthContext = import("src/Tracking/RemoteHealthContext.luau")
 local Trace = import("src/Core/Trace.luau")
 local FastInteract = import("src/Features/FastInteract.luau")
 local ShowHiddenKills = import("src/Features/ShowHiddenKills.luau")
@@ -58,6 +59,16 @@ local outcomeTracker = M1OutcomeTracker.new(
 )
 outcomeTracker:Start()
 
+local remoteContext
+
+if Config.Observations.RemoteHealth
+    and Config.Observations.RemoteHealthContext then
+
+    remoteContext = RemoteHealthContext.new(
+        Config.RemoteHealthContextWindow
+    )
+end
+
 local detector = M1Detector.new(
     function(player, character, m1)
         defender:OnM1(player, character, m1)
@@ -82,7 +93,22 @@ local detector = M1Detector.new(
 local tracker = PlayerTracker.new(
     detector,
     Config.Observations.RemoteHealth,
-    trace
+    trace,
+    function(victim, now)
+        if not remoteContext then
+            return
+        end
+
+        local executions, players =
+            remoteContext:Summarize(victim, now)
+
+        trace:Log(
+            "REMOTE_HEALTH_CONTEXT",
+            victim.Name,
+            "executions=" .. tostring(executions),
+            "players=" .. tostring(players)
+        )
+    end
 )
 
 local menu
@@ -97,6 +123,9 @@ local function shutdown()
     tracker:Stop()
     detector:Stop()
     outcomeTracker:Stop()
+    if remoteContext then
+        remoteContext:Clear()
+    end
     blockInput:Stop()
     directionalLock:Stop()
     fastInteract:Stop()

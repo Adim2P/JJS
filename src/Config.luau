@@ -5,6 +5,7 @@ local Config = {
     AbilityOverrideDuration = 0.65,
 
     TrackingRange = 25,
+    RemoteHealthContextWindow = 0.80,
     TintedVisionRange = 75,
     TintedVisionScanInterval = 0.35,
 
@@ -18,6 +19,7 @@ local Config = {
     Observations = {
         AttackerAnimations = true,
         RemoteHealth = true,
+        RemoteHealthContext = true,
         LocalOutcomes = true,
     },
 
@@ -40,6 +42,7 @@ local Config = {
 
         -- Player observation
         OTHER_HEALTH_LOSS = true,
+        REMOTE_HEALTH_CONTEXT = true,
         SELF_BLOCKTRY = false,
         SELF_STUN = false,
         SELF_RAGDOLL = false,

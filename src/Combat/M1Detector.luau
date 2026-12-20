@@ -118,10 +118,12 @@ function M1Detector:Watch(player, character)
 
                 local m1 = character:GetAttribute("CurrentM1")
 
-                if type(m1) == "number" and m1 >= 1 and m1 <= 4 then
-                    if self.OnExecution then
-                        self.OnExecution(player, character, m1)
-                    end
+                if not (type(m1) == "number" and m1 >= 1 and m1 <= 4) then
+                    return
+                end
+
+                if self.OnExecution then
+                    self.OnExecution(player, character, m1)
                 end
 
                 if self.Trace:IsEnabled("M1_EXECUTION_CANDIDATE") then
@@ -192,6 +194,10 @@ function M1Detector:Watch(player, character)
                             stage,
                             id
                         )
+                    end
+
+                    if not self.Trace:IsEnabled("ACTION_ANIM") then
+                        return
                     end
 
                     if id and moveset and type(stage) == "number" then
