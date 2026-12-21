@@ -35,17 +35,17 @@ local Config = {
         HIT_CANDIDATE = true,
         BLOCK_CANDIDATE = true,
         AMBIGUOUS = true,
-        UNCONFIRMED = false,
+        UNCONFIRMED = true,
 
         -- Animation registry
-        LEARN_SAMPLE = false,
+        LEARN_SAMPLE = true,
 
         -- Player observation
         OTHER_HEALTH_LOSS = true,
         REMOTE_HEALTH_CONTEXT = true,
-        SELF_BLOCKTRY = false,
-        SELF_STUN = false,
-        SELF_RAGDOLL = false,
+        SELF_BLOCKTRY = true,
+        SELF_STUN = true,
+        SELF_RAGDOLL = true,
 
         -- Existing combat diagnostics
         BLOCK_SKIP = false,
