@@ -76,6 +76,10 @@ local detector = M1Detector.new(
     trace,
     animationRegistry,
     function(player, character, m1)
+        if remoteContext then
+            remoteContext:Record(player, character, os.clock())
+        end
+
         outcomeTracker:OnM1(player, character, m1)
     end,
     function(player, character, moveset, stage, animationId)
